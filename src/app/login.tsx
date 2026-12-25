@@ -143,12 +143,17 @@ export default function LoginScreen() {
     try {
       setEnviandoRecuperacao(true);
 
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        emailDigitado,
-        {
-          redirectTo: Linking.createURL('redefinir-senha'),
-        }
-      );
+      const enderecoRecuperacao =
+  Platform.OS === 'web'
+    ? `${window.location.origin}/redefinir-senha`
+    : Linking.createURL('redefinir-senha');
+
+const { error } = await supabase.auth.resetPasswordForEmail(
+  emailDigitado,
+  {
+    redirectTo: enderecoRecuperacao,
+  }
+);
 
       if (error) {
         mostrarMensagem(
