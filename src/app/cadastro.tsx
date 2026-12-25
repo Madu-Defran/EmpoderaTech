@@ -14,6 +14,7 @@ import {
   View,
 } from 'react-native';
 
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { supabase } from '../lib/supabase';
 
@@ -24,6 +25,8 @@ export default function CadastroScreen() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [confirmarSenha, setConfirmarSenha] = useState('');
+  const [mostrarSenha, setMostrarSenha] = useState(false);
+  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
   function mostrarMensagem(
@@ -35,12 +38,18 @@ export default function CadastroScreen() {
       window.alert(`${titulo}\n\n${mensagem}`);
       if (acao) acao();
     } else {
-      Alert.alert(titulo, mensagem, acao ? [
-        {
-          text: 'OK',
-          onPress: acao,
-        },
-      ] : undefined);
+      Alert.alert(
+        titulo,
+        mensagem,
+        acao
+          ? [
+              {
+                text: 'OK',
+                onPress: acao,
+              },
+            ]
+          : undefined
+      );
     }
   }
 
@@ -159,28 +168,58 @@ export default function CadastroScreen() {
         />
 
         <Text style={styles.label}>Senha</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Crie uma senha"
-          placeholderTextColor="#AA9BB8"
-          secureTextEntry
-          value={senha}
-          onChangeText={setSenha}
-        />
+
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Crie uma senha"
+            placeholderTextColor="#AA9BB8"
+            secureTextEntry={!mostrarSenha}
+            value={senha}
+            onChangeText={setSenha}
+          />
+
+          <Pressable
+            style={styles.eyeButton}
+            onPress={() => setMostrarSenha(!mostrarSenha)}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={mostrarSenha ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#806D91"
+            />
+          </Pressable>
+        </View>
 
         <Text style={styles.passwordHint}>
           A senha deve ter pelo menos 6 caracteres.
         </Text>
 
         <Text style={styles.label}>Confirmar senha</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Digite a senha novamente"
-          placeholderTextColor="#AA9BB8"
-          secureTextEntry
-          value={confirmarSenha}
-          onChangeText={setConfirmarSenha}
-        />
+
+        <View style={styles.passwordContainer}>
+          <TextInput
+            style={styles.passwordInput}
+            placeholder="Digite a senha novamente"
+            placeholderTextColor="#AA9BB8"
+            secureTextEntry={!mostrarConfirmacao}
+            value={confirmarSenha}
+            onChangeText={setConfirmarSenha}
+          />
+
+          <Pressable
+            style={styles.eyeButton}
+            onPress={() => setMostrarConfirmacao(!mostrarConfirmacao)}
+            hitSlop={8}
+          >
+            <Ionicons
+              name={mostrarConfirmacao ? 'eye-off-outline' : 'eye-outline'}
+              size={22}
+              color="#806D91"
+            />
+          </Pressable>
+        </View>
 
         <Pressable
           style={[styles.button, carregando && { opacity: 0.7 }]}
@@ -261,6 +300,26 @@ const styles = StyleSheet.create({
     padding: 16,
     fontSize: 15,
     color: '#57317D',
+  },
+  passwordContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#E5D6F5',
+    borderRadius: 13,
+  },
+  passwordInput: {
+    flex: 1,
+    padding: 16,
+    fontSize: 15,
+    color: '#57317D',
+  },
+  eyeButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   passwordHint: {
     color: '#806D91',
