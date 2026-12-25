@@ -89,6 +89,8 @@ export default function CadastroScreen() {
         email: email.trim().toLowerCase(),
         password: senha,
         options: {
+          emailRedirectTo:
+            'https://steep-band-3d59.mariaeduardasilva178.workers.dev/login',
           data: {
             nome: nome.trim(),
           },
