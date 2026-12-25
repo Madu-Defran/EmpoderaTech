@@ -19,27 +19,27 @@ export default function RootLayout() {
         const link = new URL(url);
         const codigo = link.searchParams.get('code');
 
-        // Validação do código enviado pelo Supabase
+        // Processa links com código PKCE do Supabase
         if (codigo) {
           const { error } =
             await supabase.auth.exchangeCodeForSession(codigo);
 
           if (error) {
             console.log('Erro ao validar link:', error.message);
-            return;
           }
 
-          router.replace('/redefinir-senha');
+          // O destino será definido pelo evento de autenticação.
           return;
         }
 
-        // Verifica se o link contém tokens de recuperação
+        // Processa links que contêm tokens
         const parametros = new URLSearchParams(
           link.hash.replace(/^#/, '')
         );
 
         const accessToken = parametros.get('access_token');
         const refreshToken = parametros.get('refresh_token');
+        const tipo = parametros.get('type');
 
         if (accessToken && refreshToken) {
           const { error } = await supabase.auth.setSession({
@@ -52,7 +52,11 @@ export default function RootLayout() {
             return;
           }
 
-          router.replace('/redefinir-senha');
+          if (tipo === 'recovery') {
+            router.replace('/redefinir-senha');
+          } else {
+            router.replace('/login');
+          }
         }
       } catch (erro) {
         console.log('Erro ao processar link:', erro);
@@ -61,16 +65,18 @@ export default function RootLayout() {
       }
     }
 
-    // Detecta quando o Supabase confirma a recuperação de senha
+    // Diferencia confirmação de cadastro e recuperação de senha
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event) => {
       if (event === 'PASSWORD_RECOVERY') {
         router.replace('/redefinir-senha');
+      } else if (event === 'SIGNED_IN' && processandoLink) {
+        router.replace('/login');
       }
     });
 
-    // Detecta links recebidos enquanto o aplicativo está aberto
+    // Links recebidos com o aplicativo aberto
     const assinaturaLink = Linking.addEventListener(
       'url',
       ({ url }) => {
@@ -78,7 +84,7 @@ export default function RootLayout() {
       }
     );
 
-    // Detecta links recebidos quando o aplicativo estava fechado
+    // Links recebidos com o aplicativo fechado
     Linking.getInitialURL().then((url) => {
       if (url) {
         processarLink(url);
